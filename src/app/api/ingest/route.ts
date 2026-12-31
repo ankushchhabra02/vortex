@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CheerioWebBaseLoader } from "@langchain/community/document_loaders/web/cheerio";
 import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
 import { Document } from "@langchain/core/documents";
 import { ragService } from "@/lib/rag-service-supabase";
@@ -11,6 +10,7 @@ import { getEmbeddingDimensions } from "@/lib/providers/types";
 import { ingestLimiter, rateLimitResponse } from "@/lib/rate-limit";
 import { verifyKBOwnership } from "@/lib/supabase/verify-ownership";
 import { isStorableSourceUrl, resolveDocumentTitle } from "@/lib/ingest-source";
+import { loadWebPage } from "@/lib/web-loader";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -122,8 +122,7 @@ export async function POST(req: NextRequest) {
       }
 
       try {
-        const loader = new CheerioWebBaseLoader(url);
-        docs = await loader.load();
+        docs = await loadWebPage(url);
         metadata.title = resolveDocumentTitle(
           docs[0]?.metadata?.title,
           new URL(url).hostname

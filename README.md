@@ -197,7 +197,7 @@ All tables have Row Level Security policies. Users can only access their own dat
 | Auth | Supabase Auth via @supabase/ssr |
 | LLM | LangChain (ChatOpenAI, ChatAnthropic, ChatGoogleGenerativeAI) |
 | Embeddings | Transformers.js (local), OpenAI, Google, OpenRouter |
-| Document Loading | LangChain (PDF, Cheerio) |
+| Document Loading | LangChain (PDF), parse5 (web pages) |
 | Validation | Zod |
 | Testing | Vitest (80 tests) |
 
@@ -238,6 +238,7 @@ src/
 │   ├── validations.ts            # Zod schemas for all API inputs
 │   ├── rate-limit.ts             # Tiered rate limiting
 │   ├── embeddings.ts             # Xenova/Transformers.js embeddings
+│   ├── web-loader.ts             # Fetches a URL and extracts its title and text
 │   └── rag-service-supabase.ts   # RAG pipeline (chunk, embed, hybrid search, re-rank)
 └── middleware.ts                  # Auth session refresh + security headers
 ```
