@@ -2,7 +2,7 @@ let transformers: unknown = null;
 
 async function loadTransformers() {
   if (!transformers) {
-    transformers = await import('@xenova/transformers');
+    transformers = await import('@huggingface/transformers');
     // Configure transformers.js
     const t = transformers as {
       env: { allowLocalModels: boolean; useBrowserCache: boolean };
@@ -13,7 +13,8 @@ async function loadTransformers() {
   return transformers as {
     pipeline: (
       task: string,
-      model: string
+      model: string,
+      options?: Record<string, unknown>
     ) => Promise<(text: string, options: Record<string, unknown>) => Promise<{ data: number[] }>>;
   };
 }
@@ -28,9 +29,12 @@ let embedder: unknown = null;
 async function getEmbedder() {
   if (!embedder) {
     const { pipeline } = await loadTransformers();
+    // q8 is the quantized model that @xenova/transformers loaded by default,
+    // so new vectors stay comparable with the ones already stored.
     embedder = await pipeline(
       'feature-extraction',
-      'Xenova/all-MiniLM-L6-v2'
+      'Xenova/all-MiniLM-L6-v2',
+      { dtype: 'q8' }
     );
   }
   return embedder;
